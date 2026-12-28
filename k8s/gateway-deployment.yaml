@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: gateway
-          image: microshop-gateway:distroless
+          image: ghcr.io/moamenothman/microshop-gateway:distroless
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: notification-service
-          image: microshop-notification-service:distroless
+          image: ghcr.io/moamenothman/microshop-notification-service:distroless
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
