@@ -8,7 +8,6 @@ secrets/
 **/.DS_Store
 **/*.test.js
 **/*.spec.js
-tests/
 README*
 *.md
 .gitignore
