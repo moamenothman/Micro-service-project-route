@@ -669,7 +669,7 @@ The Docker implementation provides:
 
 Docker Compose provides a reproducible way to build, configure, run, and test the complete Microshop application stack.
 
-The same application architecture will subsequently be deployed to Kubernetes with Kubernetes-specific networking, scaling, security, and deployment configurations.
+The same application was also deployed to a local Kubernetes cluster. The Kubernetes implementation, validation steps, registry configuration, and remaining assessment gaps are documented in Part II.
 
 ---
 
@@ -689,3 +689,161 @@ The same application architecture will subsequently be deployed to Kubernetes wi
 | Self-healing | Restart policies | Controllers and restart policies |
 | Resource management | Container runtime limits | Requests and limits |
 | Configuration | Compose YAML | Kubernetes manifests |
+| Image registry | Local Docker images | Private GHCR images with `imagePullSecrets` |
+| Workload types | Compose services | Deployments and StatefulSets |
+| Network isolation | Internal Docker network | Default-deny and service-specific NetworkPolicies |
+| Persistent claims | Named volumes | PVCs using Minikube hostpath CSI |
+
+## 15. Kubernetes Cluster and Namespace
+
+The Kubernetes deployment was tested on a local Minikube cluster using the Docker driver. This is an assessment environment, not a production high-availability cluster.
+
+```bash
+export KUBECONFIG=/root/.kube/microshop/config
+kubectl config use-context microshop
+kubectl get nodes
+```
+
+The deployment uses the `microshop` namespace. Pod Security Admission labels apply the `restricted` policy in enforce, audit, and warn modes.
+
+| Item | Recorded configuration |
+|---|---|
+| Kubernetes distribution | Minikube |
+| Profile | `microshop` |
+| Driver | Docker |
+| Kubernetes version | `v1.35.1` |
+| Nodes | 2 |
+| CNI | Calico `v3.33.1` |
+| Namespace | `microshop` |
+
+## 16. Kubernetes Workloads and Services
+
+The five application components are managed by Deployments. PostgreSQL and Redis are managed by single-replica StatefulSets.
+
+| Deployment | Image | Replicas |
+|---|---|---:|
+| Gateway | `ghcr.io/moamenothman/microshop-gateway:distroless` | 2 |
+| User Service | `ghcr.io/moamenothman/microshop-user-service:distroless` | 2 |
+| Product Service | `ghcr.io/moamenothman/microshop-product-service:distroless` | 2 |
+| Order Service | `ghcr.io/moamenothman/microshop-order-service:distroless` | 2 |
+| Notification Service | `ghcr.io/moamenothman/microshop-notification-service:distroless` | 1 |
+
+| StatefulSet | Image | Replicas |
+|---|---|---:|
+| PostgreSQL | `postgres:16-alpine` | 1 |
+| Redis | `redis:7-alpine` | 1 |
+
+Seven ClusterIP Services provide stable internal endpoints for the Gateway, four application services, PostgreSQL, and Redis. The Gateway Service listens on port `8080` and remains a `ClusterIP`; no Ingress resource is configured. For local access, use port-forwarding:
+
+```bash
+kubectl port-forward -n microshop service/gateway 8080:8080
+```
+
+Then access `http://localhost:8080`. Only the Gateway is used as the application entry point; internal services and databases are not exposed through host ports or public LoadBalancer services.
+
+## 17. Kubernetes Security and Resource Controls
+
+Application Pods are configured with the following security controls:
+
+- Non-root execution with UID/GID `65532`.
+- Read-only root filesystem.
+- Privilege escalation disabled.
+- All Linux capabilities dropped.
+- `RuntimeDefault` seccomp profile.
+- Automatic ServiceAccount token mounting disabled.
+- Application secrets mounted as files under `/run/secrets/`.
+- CPU and memory requests and limits.
+
+The application Deployments define startup, readiness, and liveness probes against `/health`. Application resource requests are `100m` CPU and `128Mi` memory, with limits of `500m` CPU and `256Mi` memory. PostgreSQL and Redis also run with non-root/security settings, probes, and resource limits appropriate to their workloads.
+
+## 18. Kubernetes Network Policies
+
+The `k8s/` directory contains a default-deny policy, DNS allowances, and service-specific ingress/egress policies for the Gateway, application services, PostgreSQL, and Redis. These policies restrict traffic to the communication paths required by the application.
+
+The cluster uses Calico as its CNI to enforce NetworkPolicies. The manifests were checked with a client-side dry run during deployment preparation:
+
+```bash
+kubectl apply --dry-run=client -f k8s/
+```
+
+## 19. Kubernetes Persistent Storage
+
+PostgreSQL uses a `PersistentVolumeClaim` named `postgres-data` with `1Gi` of storage. Redis uses a `volumeClaimTemplate` with `1Gi` of storage. Both claims use the Minikube hostpath CSI storage class `csi-hostpath-sc`.
+
+This storage configuration is suitable for the local assessment cluster. It does not provide the durability, replication, or failure-domain guarantees expected from production storage.
+
+## 20. Kubernetes Secrets
+
+A Kubernetes Secret named `microshop-secrets` was created in the `microshop` namespace. It contains the five application secret keys:
+
+| Key | Purpose |
+|---|---|
+| `db_password` | PostgreSQL authentication |
+| `redis_password` | Redis authentication |
+| `jwt_secret` | JWT signing and verification |
+| `internal_token` | Internal service authentication |
+| `admin_password` | Administrator account |
+
+The values are intentionally not reproduced here. The application Pods consume the required secret files from `/run/secrets/`. The Secret is created outside the checked-in manifests; secret values must not be committed to Git or embedded in container images. Kubernetes Secret data is base64-encoded by default, not encrypted merely by encoding. A production cluster should enable encryption at rest and use least-privilege RBAC, with an external secret-management solution such as Vault or External Secrets Operator where appropriate.
+
+## 21. Private GitHub Container Registry
+
+The five application images were manually published to private GitHub Container Registry (GHCR) packages under `ghcr.io/moamenothman`. The Kubernetes image references currently use the `distroless` tag.
+
+A Kubernetes Secret named `ghcr-secret` was created with type `kubernetes.io/dockerconfigjson`. The `default` ServiceAccount in the `microshop` namespace references it through `imagePullSecrets`, allowing Pods to pull private images without placing registry credentials in Deployment manifests.
+
+![Private GHCR Push](../screenshots/private-registry-first-manual-push.png)
+
+*Figure: Manual push of an application image to the private GHCR registry.*
+
+**Tagging gap:** the current image references use `:distroless`, not a Git commit SHA. The assessment requirement to tag images with the commit SHA is therefore not yet satisfied. Future builds should publish immutable SHA-based tags and update the Kubernetes manifests to reference those tags.
+
+## 22. Integration Test Validation
+
+The existing project script `scripts/test.sh` was used to run the integration test suite against each already-running stack. This documentation records its use; it does not claim authorship of the script. The script runs the API/end-to-end test file and runs the browser suite only when Playwright is installed.
+
+Recorded results shown in the supplied screenshots:
+
+| Target stack | Total | Passed | Failed | Skipped |
+|---|---:|---:|---:|---:|
+| Docker Compose | 21 | 21 | 0 | 0 |
+| Kubernetes | 21 | 21 | 0 | 0 |
+
+![Docker Integration Tests](../screenshots/test-script-pass-against-docker-stack.png)
+
+*Figure: Existing integration test script passing against the Docker Compose stack.*
+
+![Kubernetes Integration Tests](../screenshots/test-script-pass-against-k8s-stack.png)
+
+*Figure: Existing integration test script passing against the Kubernetes stack.*
+
+The screenshots document the API/integration test results. They do not demonstrate that optional Playwright browser tests were executed.
+
+## 23. CI/CD and Security Pipeline Status
+
+No GitHub Actions workflow was present in the repository when it was reviewed. Image publication to GHCR was performed manually, and the Trivy scan documented in Part I was run manually against the Gateway image. Therefore, there is no successful automated pipeline run to report.
+
+The assessment's automated CI/CD requirements remain outstanding: triggering on push and pull request, running integration tests, building all five images, scanning before publication, pushing only after scans pass, and optionally deploying to Kubernetes through a manual approval/trigger. The requested security-tool integrations (Gitleaks, Trivy, Hadolint, CodeQL, Kubernetes manifest validation, and Dependabot) should be added and verified as part of that workflow; they are not represented here as already integrated.
+
+The registry workflow should use GitHub Secrets for credentials and publish commit-SHA tags. No credentials should be hardcoded in workflow YAML.
+
+## 24. Kubernetes Deployment Commands
+
+With the `microshop` context selected and the required Kubernetes Secrets and registry pull Secret created, apply the manifests and inspect the deployment:
+
+```bash
+kubectl apply -f k8s/
+kubectl get pods -n microshop
+kubectl get services -n microshop
+kubectl get networkpolicies -n microshop
+kubectl get pvc -n microshop
+```
+
+Wait for the workloads to become Ready before validating the application through the Gateway port-forward and health endpoint:
+
+```bash
+kubectl port-forward -n microshop service/gateway 8080:8080
+curl -i http://localhost:8080/api/health
+```
+
+The port-forward command remains running in the foreground; use another terminal for the `curl` request.
