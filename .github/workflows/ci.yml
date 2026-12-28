@@ -77,10 +77,8 @@ jobs:
         run: |
           docker compose up -d --build --wait --wait-timeout 240
       
-      - name: Check Node and npm versions
-        run: |
-          docker run --rm node:22-bookworm-slim node --version
-          docker run --rm node:22-bookworm-slim npm --version
+      - name: Build integration test image
+        run: docker build -t microshop-tests:ci -f tests/Dockerfile .
 
       - name: Run integration tests
         run: |
@@ -96,15 +94,12 @@ jobs:
 
           docker run --rm \
             --network "$BACKEND_NETWORK" \
-            -v "$PWD:/workspace" \
-            -w /workspace \
             -e GATEWAY_URL=http://gateway:8080 \
             -e PRODUCT_DIRECT_URL=http://product-service:3002 \
             -e REDIS_URL="redis://:${REDIS_PASSWORD}@redis:6379" \
             -e DATABASE_BASE_URL="postgres://app:${DB_PASSWORD}@postgres:5432" \
             -e ADMIN_PASSWORD="$ADMIN_PASSWORD" \
-            node:22-bookworm-slim \
-            bash ./scripts/test.sh
+            microshop-tests:ci
 
       - name: Scan all application images
         run: |
