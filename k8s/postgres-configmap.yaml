@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  namespace: microshop
+data:
+  01-init.sql: |
+    CREATE DATABASE users_db;
+    CREATE DATABASE products_db;
+    CREATE DATABASE orders_db;
+    CREATE DATABASE notifications_db;
