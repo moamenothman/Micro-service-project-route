@@ -41,7 +41,7 @@ jobs:
           docker run --rm \
             -v "$PWD:/work" \
             ghcr.io/yannh/kubeconform:latest \
-            -strict -recursive -summary /work/k8s
+            -strict -summary /work/k8s
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
