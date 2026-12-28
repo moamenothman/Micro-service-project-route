@@ -6,3 +6,9 @@ secrets/
 **/node_modules/
 **/coverage/
 **/.DS_Store
+**/*.test.js
+**/*.spec.js
+tests/
+README*
+*.md
+.gitignore
