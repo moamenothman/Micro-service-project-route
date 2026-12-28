@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: order-service
-          image: ghcr.io/moamenothman/microshop-order-service:distroless
+          image: ghcr.io/moamenothman/microshop-order-service:c60df1c26f1e0b98f1fb82b345590ec1db5e3617
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
