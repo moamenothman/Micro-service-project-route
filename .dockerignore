@@ -10,4 +10,5 @@ secrets/
 **/*.spec.js
 README*
 *.md
-.gitignore!tests/*.test.js
+.gitignore
+!tests/*.test.js
