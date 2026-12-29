@@ -22,7 +22,9 @@ spec:
   policyTypes:
     - Egress
   egress:
-    - ports:
+    - to:
+        - namespaceSelector: {}
+      ports:
         - protocol: UDP
           port: 53
         - protocol: TCP

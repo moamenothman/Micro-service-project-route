@@ -39,19 +39,23 @@ spec:
               path: /health
               port: http
             periodSeconds: 5
+            {{- if or (eq $name "user-service") (eq $name "product-service") }}
+            timeoutSeconds: 3
+            {{- end }}
             failureThreshold: 30
           readinessProbe:
             httpGet:
               path: /health
               port: http
             periodSeconds: 10
-            timeoutSeconds: 5
+            timeoutSeconds: {{ if or (eq $name "user-service") (eq $name "product-service") }}3{{ else }}5{{ end }}
+            failureThreshold: 3
           livenessProbe:
             httpGet:
               path: /health
               port: http
             periodSeconds: 20
-            timeoutSeconds: 5
+            timeoutSeconds: {{ if or (eq $name "user-service") (eq $name "product-service") }}3{{ else }}5{{ end }}
             failureThreshold: 3
           volumeMounts:
             - name: app-secrets
