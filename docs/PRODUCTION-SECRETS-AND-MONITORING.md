@@ -149,9 +149,9 @@ The planned monitoring configuration in the GitHub repository is:
 | Persistent storage | Disabled |
 | Grafana | Disabled |
 | Grafana default dashboards | Enabled (when Grafana is enabled) |
-| Alertmanager | Disabled |
-| kube-state-metrics | Disabled |
-| Node Exporter | Disabled |
+| Alertmanager | Enabled |
+| kube-state-metrics | Enabled |
+| Node Exporter | Enabled |
 | Node Exporter scraping | Disabled |
 
 These are the planned Helm values, not the actual running monitoring status.
