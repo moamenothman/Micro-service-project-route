@@ -4,7 +4,6 @@ metadata:
   name: order-service
   namespace: microshop
 spec:
-  replicas: 2
   selector:
     matchLabels:
       app: order-service
