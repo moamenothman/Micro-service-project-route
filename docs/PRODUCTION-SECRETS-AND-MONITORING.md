@@ -39,9 +39,9 @@ These tools are documented as a production approach and were not deployed in thi
 
 Monitoring was planned as an additional feature using Prometheus and Grafana.
 
-The Prometheus configuration in the GitHub repository includes:
+The planned monitoring configuration in the GitHub repository is:
 
-| Setting | Value |
+| Setting | Planned Configuration |
 |---|---|
 | Prometheus | Enabled |
 | Retention | 3 days |
@@ -52,11 +52,15 @@ The Prometheus configuration in the GitHub repository includes:
 | Memory limit | 1 GiB |
 | Persistent storage | Disabled |
 | Grafana | Disabled |
+| Grafana default dashboards | Enabled (when Grafana is enabled) |
 | Alertmanager | Disabled |
 | kube-state-metrics | Disabled |
 | Node Exporter | Disabled |
+| Node Exporter scraping | Disabled |
 
-I could not complete the monitoring setup because of the cluster resource limitations impact and limited time to create bigger cluster or cloud hosted cluster.
+These are the planned Helm values, not the actual running monitoring status.
+
+I could not complete the monitoring setup due to the limited resources available in the local cluster and the time required to move to a larger or cloud-hosted cluster.
 
 Grafana dashboards, application availability checks, and alerting were not completed or tested.
 
