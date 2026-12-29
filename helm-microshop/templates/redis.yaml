@@ -67,6 +67,7 @@ spec:
                 - -c
                 - REDISCLI_AUTH="$(cat /run/secrets/redis_password)" redis-cli ping
             periodSeconds: 5
+            timeoutSeconds: 10
             failureThreshold: 30
           readinessProbe:
             exec:
