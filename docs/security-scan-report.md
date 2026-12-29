@@ -19,13 +19,7 @@ Report Summary
 ├──────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
 │ app/node_modules/call-bound/package.json                 │ node-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
-
 │ app/node_modules/cluster-key-slot/package.json           │ node-pkg │        0        │    -    │
-📣 Notices:
-  - Version 0.77.0 of Trivy is now available, current version is 0.69.3
-
-To suppress version checks, run Trivy scans with the --skip-version-check flag
-
 ├──────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
 │ app/node_modules/content-disposition/package.json        │ node-pkg │        0        │    -    │
 ├──────────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
@@ -188,21 +182,15 @@ Legend:
 - '0': Clean (no security findings detected)
 
 Scanning microshop-user-service:distroless
-2026-12-29T06:48:01Z	INFO	[vuln] Vulnerability scanning is enabled
-2026-12-29T06:48:01Z	INFO	[secret] Secret scanning is enabled
-2026-12-29T06:48:01Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
-2026-12-29T06:48:01Z	INFO	[secret] Please see https://trivy.dev/docs/v0.69/guide/scanner/secret#recommendation for faster secret detection
-2026-12-29T06:48:02Z	INFO	Detected OS	family="debian" version="13.8"
-2026-12-29T06:48:02Z	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=14
-2026-12-29T06:48:02Z	INFO	Number of language-specific files	num=1
-2026-12-29T06:48:02Z	INFO	[node-pkg] Detecting vulnerabilities...
-2026-12-29T06:48:02Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.69/guide/scanner/vulnerability#severity-selection for details.
-
-📣 Notices:
-  - Version 0.77.0 of Trivy is now available, current version is 0.69.3
-
-To suppress version checks, run Trivy scans with the --skip-version-check flag
-
+2026-12-29T09:45:07Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-29T09:45:07Z	INFO	[secret] Secret scanning is enabled
+2026-12-29T09:45:07Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+2026-12-29T09:45:07Z	INFO	[secret] Please see https://trivy.dev/docs/v0.77/guide/scanner/secret#recommendation for faster secret detection
+2026-12-29T09:45:07Z	INFO	Detected OS	family="debian" version="13.8"
+2026-12-29T09:45:07Z	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=14
+2026-12-29T09:45:07Z	INFO	Number of language-specific files	num=1
+2026-12-29T09:45:07Z	INFO	[node-pkg] Detecting vulnerabilities...
+2026-12-29T09:45:07Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.77/guide/scanner/vulnerability#severity-selection for details.
 
 Report Summary
 
@@ -418,16 +406,15 @@ Legend:
 - '0': Clean (no security findings detected)
 
 Scanning microshop-product-service:distroless
-2026-12-29T06:48:02Z	INFO	[vuln] Vulnerability scanning is enabled
-2026-12-29T06:48:02Z	INFO	[secret] Secret scanning is enabled
-2026-12-29T06:48:02Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
-2026-12-29T06:48:02Z	INFO	[secret] Please see https://trivy.dev/docs/v0.69/guide/scanner/secret#recommendation for faster secret detection
-2026-12-29T06:48:03Z	INFO	Detected OS	family="debian" version="13.8"
-2026-12-29T06:48:03Z	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=14
-2026-12-29T06:48:03Z	INFO	Number of language-specific files	num=1
-2026-12-29T06:48:03Z	INFO	[node-pkg] Detecting vulnerabilities...
-2026-12-29T06:48:03Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.69/guide/scanner/vulnerability#severity-selection for details.
-
+2026-12-29T09:45:08Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-29T09:45:08Z	INFO	[secret] Secret scanning is enabled
+2026-12-29T09:45:08Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+2026-12-29T09:45:08Z	INFO	[secret] Please see https://trivy.dev/docs/v0.77/guide/scanner/secret#recommendation for faster secret detection
+2026-12-29T09:45:08Z	INFO	Detected OS	family="debian" version="13.8"
+2026-12-29T09:45:08Z	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=14
+2026-12-29T09:45:08Z	INFO	Number of language-specific files	num=1
+2026-12-29T09:45:08Z	INFO	[node-pkg] Detecting vulnerabilities...
+2026-12-29T09:45:08Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.77/guide/scanner/vulnerability#severity-selection for details.
 
 Report Summary
 
@@ -449,11 +436,6 @@ Report Summary
 │ app/node_modules/call-bound/package.json              │ node-pkg │        0        │    -    │
 ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
 │ app/node_modules/cluster-key-slot/package.json        │ node-pkg │        0        │    -    │
-📣 Notices:
-  - Version 0.77.0 of Trivy is now available, current version is 0.69.3
-
-To suppress version checks, run Trivy scans with the --skip-version-check flag
-
 ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
 │ app/node_modules/content-disposition/package.json     │ node-pkg │        0        │    -    │
 ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
@@ -618,15 +600,15 @@ Legend:
 - '0': Clean (no security findings detected)
 
 Scanning microshop-order-service:distroless
-2026-12-29T06:48:03Z	INFO	[vuln] Vulnerability scanning is enabled
-2026-12-29T06:48:03Z	INFO	[secret] Secret scanning is enabled
-2026-12-29T06:48:03Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
-2026-12-29T06:48:03Z	INFO	[secret] Please see https://trivy.dev/docs/v0.69/guide/scanner/secret#recommendation for faster secret detection
-2026-12-29T06:48:03Z	INFO	Detected OS	family="debian" version="13.8"
-2026-12-29T06:48:03Z	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=14
-2026-12-29T06:48:03Z	INFO	Number of language-specific files	num=1
-2026-12-29T06:48:03Z	INFO	[node-pkg] Detecting vulnerabilities...
-2026-12-29T06:48:03Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.69/guide/scanner/vulnerability#severity-selection for details.
+2026-12-29T09:45:09Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-29T09:45:09Z	INFO	[secret] Secret scanning is enabled
+2026-12-29T09:45:09Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+2026-12-29T09:45:09Z	INFO	[secret] Please see https://trivy.dev/docs/v0.77/guide/scanner/secret#recommendation for faster secret detection
+2026-12-29T09:45:10Z	INFO	Detected OS	family="debian" version="13.8"
+2026-12-29T09:45:10Z	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=14
+2026-12-29T09:45:10Z	INFO	Number of language-specific files	num=1
+2026-12-29T09:45:10Z	INFO	[node-pkg] Detecting vulnerabilities...
+2026-12-29T09:45:10Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.77/guide/scanner/vulnerability#severity-selection for details.
 
 Report Summary
 
@@ -650,12 +632,6 @@ Report Summary
 │ app/node_modules/cluster-key-slot/package.json        │ node-pkg │        0        │    -    │
 ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
 │ app/node_modules/content-disposition/package.json     │ node-pkg │        0        │    -    │
-
-📣 Notices:
-  - Version 0.77.0 of Trivy is now available, current version is 0.69.3
-
-To suppress version checks, run Trivy scans with the --skip-version-check flag
-
 ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
 │ app/node_modules/content-type/package.json            │ node-pkg │        0        │    -    │
 ├───────────────────────────────────────────────────────┼──────────┼─────────────────┼─────────┤
@@ -818,19 +794,15 @@ Legend:
 - '0': Clean (no security findings detected)
 
 Scanning microshop-notification-service:distroless
-2026-12-29T06:48:04Z	INFO	[vuln] Vulnerability scanning is enabled
-2026-12-29T06:48:04Z	INFO	[secret] Secret scanning is enabled
-2026-12-29T06:48:04Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
-2026-12-29T06:48:04Z	INFO	[secret] Please see https://trivy.dev/docs/v0.69/guide/scanner/secret#recommendation for faster secret detection
-2026-12-29T06:48:04Z	INFO	Detected OS	family="debian" version="13.8"
-2026-12-29T06:48:04Z	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=14
-2026-12-29T06:48:04Z	INFO	Number of language-specific files	num=1
-2026-12-29T06:48:04Z	INFO	[node-pkg] Detecting vulnerabilities...
-2026-12-29T06:48:04Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.69/guide/scanner/vulnerability#severity-selection for details.
-
-📣 Notices:
-  - Version 0.77.0 of Trivy is now available, current version is 0.69.3
-
+2026-12-29T09:45:10Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-29T09:45:10Z	INFO	[secret] Secret scanning is enabled
+2026-12-29T09:45:10Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+2026-12-29T09:45:10Z	INFO	[secret] Please see https://trivy.dev/docs/v0.77/guide/scanner/secret#recommendation for faster secret detection
+2026-12-29T09:45:11Z	INFO	Detected OS	family="debian" version="13.8"
+2026-12-29T09:45:11Z	INFO	[debian] Detecting vulnerabilities...	os_version="13" pkg_num=14
+2026-12-29T09:45:11Z	INFO	Number of language-specific files	num=1
+2026-12-29T09:45:11Z	INFO	[node-pkg] Detecting vulnerabilities...
+2026-12-29T09:45:11Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://trivy.dev/docs/v0.77/guide/scanner/vulnerability#severity-selection for details.
 
 Report Summary
 
