@@ -1,7 +1,7 @@
 
 global:
   imageRegistry: ghcr.io/moamenothman
-  imageTag: c60df1c26f1e0b98f1fb82b345590ec1db5e3617
+  imageTag: cdf9c0d022487368276aa3b5b13bebb0d73248f2
   imagePullPolicy: IfNotPresent
 
 imagePullSecrets:
