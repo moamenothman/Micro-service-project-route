@@ -227,18 +227,15 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Update Kubernetes manifests
           for service in gateway user-service product-service order-service notification-service; do
             FILE="k8s/${service}-deployment.yaml"
             IMAGE="$REGISTRY/$OWNER/microshop-${service}"
 
-            sed -i "s|${IMAGE}:distroless|${IMAGE}:${SHA}|g" "$FILE"
+            sed -i -E "s|(${IMAGE}:)[^[:space:]\"']+|\1${SHA}|g" "$FILE"
           done
 
-          # Update Helm chart image tag
-          sed -i "s|^  imageTag: .*|  imageTag: ${SHA}|" helm-microshop/values.yaml
+          sed -i -E "s|^(  imageTag: ).*|\1${SHA}|" helm-microshop/values.yaml
 
-          # Commit and push both updates together
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
