@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: gateway
-          image: ghcr.io/moamenothman/microshop-gateway:4d66956c9825a6ab987365fa1052c3426b5f45ea
+          image: ghcr.io/moamenothman/microshop-gateway:171bfd46026e3c61e77462d8b26a1cfc98b8668a
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
