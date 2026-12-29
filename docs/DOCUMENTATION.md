@@ -378,7 +378,6 @@ Then access `http://localhost:8080`. Internal services and databases are not exp
 
 ![Kubectl Get Hpa](../screenshots/kubectl-get-hpa.png)
 
-![Hpa Synced In Argo](../screenshots/hpa-synced-in-argo.png)
 ## 16. Kubernetes Security and Resource Controls
 
 Application Pods are configured with the following security controls:
@@ -549,10 +548,13 @@ The successful pipeline screenshot demonstrates a successful workflow run. The j
 
 ### Argo CD Synchronization from the Helm Chart
 
+
+### Argo CD synced to helm chart and healthy
+![Hpa Synced In Argo](../screenshots/hpa-synced-in-argo.png)
 ![Argocd Synced Healthy To Helm Chart](../screenshots/argocd-synced-healthy-to-helm-chart.png)
 ## 23. Kubernetes Deployment and Operations
 
-### 23.1 GitOps deployment (preferred)
+### 23.1 GitOps deployment
 
 Argo CD is the deployment controller for the configured `microshop` Application. After the CI workflow commits updated manifests to the tracked Git branch, Argo CD detects and synchronizes the desired state.
 
