@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: user-service
-          image: ghcr.io/moamenothman/microshop-user-service:91ccd43132d0eb800c4e96504cce9a121e83c266
+          image: ghcr.io/moamenothman/microshop-user-service:ca97bbec41bc34c40f6e6be524e8e35254815fcc
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
