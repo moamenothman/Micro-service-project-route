@@ -1,0 +1,206 @@
+
+global:
+  imageRegistry: ghcr.io/moamenothman
+  imageTag: c60df1c26f1e0b98f1fb82b345590ec1db5e3617
+  imagePullPolicy: IfNotPresent
+
+imagePullSecrets:
+  - name: ghcr-pull-secret
+
+serviceAccount:
+  create: true
+  name: microshop-sa
+  automount: false
+
+secrets:
+  name: microshop-secrets
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+apps:
+  gateway:
+    replicas: 1
+    image: microshop-gateway
+    port: 8080
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+    env:
+      - name: PORT
+        value: "8080"
+      - name: FRONTEND_DIR
+        value: /app/frontend
+      - name: REDIS_HOST
+        value: redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: USER_SERVICE_URL
+        value: http://user-service:3001
+      - name: PRODUCT_SERVICE_URL
+        value: http://product-service:3002
+      - name: ORDER_SERVICE_URL
+        value: http://order-service:3003
+      - name: NOTIFICATION_SERVICE_URL
+        value: http://notification-service:3004
+
+  user-service:
+    replicas: 1
+    image: microshop-user-service
+    port: 3001
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+    env:
+      - name: PORT
+        value: "3001"
+      - name: DATABASE_HOST
+        value: postgres
+      - name: DATABASE_PORT
+        value: "5432"
+      - name: DATABASE_NAME
+        value: users_db
+      - name: DATABASE_USER
+        value: app
+      - name: REDIS_HOST
+        value: redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: ADMIN_EMAIL
+        value: admin@shop.local
+
+  product-service:
+    replicas: 1
+    image: microshop-product-service
+    port: 3002
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+    env:
+      - name: PORT
+        value: "3002"
+      - name: DATABASE_HOST
+        value: postgres
+      - name: DATABASE_PORT
+        value: "5432"
+      - name: DATABASE_NAME
+        value: products_db
+      - name: DATABASE_USER
+        value: app
+      - name: REDIS_HOST
+        value: redis
+      - name: REDIS_PORT
+        value: "6379"
+
+  order-service:
+    replicas: 1
+    image: microshop-order-service
+    port: 3003
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+    env:
+      - name: PORT
+        value: "3003"
+      - name: DATABASE_HOST
+        value: postgres
+      - name: DATABASE_PORT
+        value: "5432"
+      - name: DATABASE_NAME
+        value: orders_db
+      - name: DATABASE_USER
+        value: app
+      - name: REDIS_HOST
+        value: redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: PRODUCT_SERVICE_URL
+        value: http://product-service:3002
+
+  notification-service:
+    replicas: 1
+    image: microshop-notification-service
+    port: 3004
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+    env:
+      - name: PORT
+        value: "3004"
+      - name: DATABASE_HOST
+        value: postgres
+      - name: DATABASE_PORT
+        value: "5432"
+      - name: DATABASE_NAME
+        value: notifications_db
+      - name: DATABASE_USER
+        value: app
+      - name: REDIS_HOST
+        value: redis
+      - name: REDIS_PORT
+        value: "6379"
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
+
+postgres:
+  image: postgres:16-alpine
+  storage: 1Gi
+  storageClassName: csi-hostpath-sc
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+redis:
+  image: redis:7-alpine
+  storage: 1Gi
+  storageClassName: csi-hostpath-sc
+  resources:
+    requests:
+      cpu: 100m
+      memory: 64Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+
+networkPolicy:
+  enabled: true
