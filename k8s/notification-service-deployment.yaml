@@ -24,7 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: notification-service
-          image: ghcr.io/moamenothman/microshop-notification-service:3034b6ba151450d926cfb0182c7dcf2787543ea8
+          image: ghcr.io/moamenothman/microshop-notification-service:6e20997ab280051e4a8ad68d145798118970709e
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
