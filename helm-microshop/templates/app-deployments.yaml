@@ -58,11 +58,11 @@ spec:
             timeoutSeconds: {{ if or (eq $name "user-service") (eq $name "product-service") }}3{{ else }}5{{ end }}
             failureThreshold: 3
           volumeMounts:
-            - name: app-secrets
+            - name: secrets
               mountPath: /run/secrets
               readOnly: true
       volumes:
-        - name: app-secrets
+        - name: secrets
           secret:
             secretName: {{ $.Values.secrets.name }}
             defaultMode: 0440
