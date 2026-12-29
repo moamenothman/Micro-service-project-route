@@ -13,6 +13,7 @@ spec:
         app: order-service
     spec:
       automountServiceAccountToken: false
+      serviceAccountName: microshop-sa
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
