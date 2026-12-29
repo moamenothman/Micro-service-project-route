@@ -32,7 +32,6 @@ securityContext:
 
 apps:
   gateway:
-    replicas: 1
     image: microshop-gateway
     port: 8080
     resources:
@@ -61,7 +60,6 @@ apps:
         value: http://notification-service:3004
 
   user-service:
-    replicas: 1
     image: microshop-user-service
     port: 3001
     resources:
@@ -90,7 +88,6 @@ apps:
         value: admin@shop.local
 
   product-service:
-    replicas: 1
     image: microshop-product-service
     port: 3002
     resources:
@@ -117,7 +114,6 @@ apps:
         value: "6379"
 
   order-service:
-    replicas: 1
     image: microshop-order-service
     port: 3003
     resources:
@@ -146,7 +142,6 @@ apps:
         value: http://product-service:3002
 
   notification-service:
-    replicas: 1
     image: microshop-notification-service
     port: 3004
     resources:
