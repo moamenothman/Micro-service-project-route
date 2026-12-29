@@ -44,10 +44,12 @@ spec:
           image: {{ .Values.redis.image }}
           imagePullPolicy: IfNotPresent
           command:
-            - /bin/sh
+            - sh
             - -c
             - |
-              printf "requirepass %s\nappendonly yes\n" "$(cat /run/secrets/redis_password)" > /tmp/redis.conf
+              umask 077
+              REDIS_PASSWORD="$(cat /run/secrets/redis_password)"
+              printf 'appendonly yes\nrequirepass %s\n' "$REDIS_PASSWORD" > /tmp/redis.conf
               exec redis-server /tmp/redis.conf
           ports:
             - name: redis
@@ -67,8 +69,7 @@ spec:
                 - -c
                 - REDISCLI_AUTH="$(cat /run/secrets/redis_password)" redis-cli ping
             periodSeconds: 5
-            timeoutSeconds: 10
-            failureThreshold: 30
+            failureThreshold: 12
           readinessProbe:
             exec:
               command:
@@ -76,7 +77,6 @@ spec:
                 - -c
                 - REDISCLI_AUTH="$(cat /run/secrets/redis_password)" redis-cli ping
             periodSeconds: 10
-            timeoutSeconds: 5
           livenessProbe:
             exec:
               command:
@@ -84,18 +84,16 @@ spec:
                 - -c
                 - REDISCLI_AUTH="$(cat /run/secrets/redis_password)" redis-cli ping
             periodSeconds: 20
-            timeoutSeconds: 5
-            failureThreshold: 3
           volumeMounts:
             - name: redis-data
               mountPath: /data
-            - name: redis-secret
+            - name: secrets
               mountPath: /run/secrets
               readOnly: true
             - name: redis-tmp
               mountPath: /tmp
       volumes:
-        - name: redis-secret
+        - name: secrets
           secret:
             secretName: {{ .Values.secrets.name }}
             items:

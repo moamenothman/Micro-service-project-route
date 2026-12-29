@@ -92,43 +92,25 @@ spec:
             {{- toYaml .Values.postgres.resources | nindent 12 }}
           startupProbe:
             exec:
-              command:
-                - pg_isready
-                - -U
-                - app
-                - -d
-                - postgres
+              command: ["pg_isready", "-U", "app", "-d", "postgres"]
             periodSeconds: 5
-            timeoutSeconds: 10
             failureThreshold: 30
           readinessProbe:
             exec:
-              command:
-                - pg_isready
-                - -U
-                - app
-                - -d
-                - postgres
-            periodSeconds: 10
-            timeoutSeconds: 5
+              command: ["pg_isready", "-U", "app", "-d", "postgres"]
+            periodSeconds: 5
           livenessProbe:
             exec:
-              command:
-                - pg_isready
-                - -U
-                - app
-                - -d
-                - postgres
-            periodSeconds: 20
-            timeoutSeconds: 5
-            failureThreshold: 3
+              command: ["pg_isready", "-U", "app", "-d", "postgres"]
+            periodSeconds: 10
+            failureThreshold: 6
           volumeMounts:
             - name: postgres-data
               mountPath: /var/lib/postgresql/data
             - name: postgres-init
               mountPath: /docker-entrypoint-initdb.d
               readOnly: true
-            - name: postgres-secret
+            - name: secrets
               mountPath: /run/secrets
               readOnly: true
             - name: postgres-run
@@ -142,7 +124,7 @@ spec:
         - name: postgres-init
           configMap:
             name: postgres-init
-        - name: postgres-secret
+        - name: secrets
           secret:
             secretName: {{ .Values.secrets.name }}
             items:
