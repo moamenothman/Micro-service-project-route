@@ -36,12 +36,32 @@ jobs:
             docker run --rm -i hadolint/hadolint < "$dockerfile"
           done
 
-      - name: Validate Kubernetes manifests
+      - name: Setup Helm
+        uses: azure/setup-helm@v4
+
+      - name: Validate Kubernetes manifests and Helm chart
         run: |
+          set -euo pipefail
+
+          echo "Linting Helm chart..."
+          helm lint helm-microshop
+
+          echo "Rendering Helm chart..."
+          helm template microshop helm-microshop \
+            --namespace microshop \
+            > /tmp/microshop-rendered.yaml
+
+          echo "Validating original Kubernetes manifests..."
           docker run --rm \
-            -v "$PWD:/work" \
+            -v "$PWD/k8s:/work/k8s:ro" \
             ghcr.io/yannh/kubeconform:latest \
             -strict -summary /work/k8s
+
+          echo "Validating rendered Helm manifests..."
+          docker run --rm \
+            -v /tmp/microshop-rendered.yaml:/work/manifests.yaml:ro \
+            ghcr.io/yannh/kubeconform:latest \
+            -strict -summary /work/manifests.yaml
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4
