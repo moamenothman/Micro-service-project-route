@@ -1,40 +1,136 @@
-# Production Secrets and Monitoring
-
 ## 1. Production Secrets Management
 
 In production, secrets should be stored securely and kept separate from the application code and configuration files.
 
-The secrets used by Microshop include:
+Microshop uses several sensitive values:
 
-- Database password.
+- PostgreSQL database password.
 - Redis password.
 - JWT secret.
 - Internal service token.
 - Admin password.
 
-For a production Kubernetes environment, I would use **External Secrets Operator** with a service such as AWS Secrets Manager or HashiCorp Vault.
+### 1.1 How External Secrets Operator Would Work
 
-The secrets would be stored in the external service, and External Secrets Operator would sync them into Kubernetes Secrets when needed.
+For a production Kubernetes environment, I would use **External Secrets Operator (ESO)** with AWS Secrets Manager or HashiCorp Vault.
 
-The application containers would receive secrets as mounted files instead of writing their values directly in Kubernetes manifests or Helm values.
+The idea is to keep the actual secret values outside the Kubernetes manifests and Git repository.
 
-Another option is **Sealed Secrets**. It allows encrypting Kubernetes Secrets before pushing them to GitHub. Only the controller inside the cluster can decrypt them.
+The process would work as follows:
 
-Other important practices:
+1. First, store the required secrets in AWS Secrets Manager or Vault.
+2. Install External Secrets Operator in the Kubernetes cluster.
+3. Configure it to authenticate with the external secrets provider using a dedicated identity with limited permissions.
+4. Create a `SecretStore` to define how ESO connects to the external provider.
+5. Create an `ExternalSecret` resource to tell ESO which secrets to retrieve.
+6. ESO retrieves the values and creates a Kubernetes Secret inside the Microshop namespace.
+7. Kubernetes makes the required secrets available to the application containers as mounted files.
 
-- Use different secrets for each environment.
-- Give each service access only to the secrets it needs.
-- Enable encryption for Kubernetes Secrets.
+This means the application does not need to connect directly to AWS Secrets Manager or Vault. ESO handles retrieving and synchronizing the secrets.
+
+### 1.2 How This Would Be Used in Microshop
+
+Each service should receive only the secrets it needs.
+
+| Secret | Where it is used |
+|---|---|
+| Database password | PostgreSQL and the services connecting to their databases |
+| Redis password | Services that connect to Redis |
+| JWT secret | Gateway and the application component responsible for JWT signing and verification |
+| Internal service token | Services communicating through authenticated internal requests |
+| Admin password | User service during initial administrator account setup |
+
+For example:
+
+- PostgreSQL would receive its database password through a mounted secret file.
+- User, product, order, and notification services would receive the database credentials required for their own databases.
+- Gateway and other Redis-dependent services would receive the Redis password.
+- The gateway would use the JWT secret to verify authentication tokens.
+- Internal service communication would use the internal service token.
+- The admin password would be used when creating the initial administrator account.
+
+The exact secret access would depend on each service's responsibilities. A service should never receive credentials that it does not need.
+
+### 1.3 Connecting Secrets to the Application
+
+Microshop already has a secret-loading mechanism that reads secret files and makes the required values available to the Node.js application through environment variables.
+
+The same idea can be used in Kubernetes:
+
+1. ESO creates the Kubernetes Secret.
+2. The Deployment mounts the required Secret as read-only files under `/run/secrets`.
+3. The existing secret loader reads those files when the container starts.
+4. The application continues using its existing `process.env` configuration.
+
+This allows the production deployment to use externally managed secrets without changing the application's configuration behavior.
+
+An example of the Kubernetes configuration would be:
+
+```yaml
+volumes:
+  - name: app-secrets
+    secret:
+      secretName: microshop-secrets
+
+containers:
+  - name: gateway
+    volumeMounts:
+      - name: app-secrets
+        mountPath: /run/secrets
+        readOnly: true
+```
+
+The actual Secret keys and mounted filenames would be configured to match the existing secret loader and each service's requirements.
+
+### 1.4 Secret Rotation
+
+When a password or token needs to be changed:
+
+1. Update its value in AWS Secrets Manager or Vault.
+2. ESO detects the change during its refresh cycle.
+3. The corresponding Kubernetes Secret is updated.
+4. The affected application services are restarted or reloaded safely so they can use the new value.
+
+For example, if the Redis password changes, the Redis configuration and all services that connect to Redis must be updated together to avoid connection failures.
+
+### 1.5 Alternative: Sealed Secrets
+
+Another option is **Sealed Secrets**, especially when using GitOps with Argo CD.
+
+The process would be:
+
+1. Create a Kubernetes Secret locally.
+2. Encrypt it using the Sealed Secrets public certificate.
+3. Commit only the encrypted `SealedSecret` resource to GitHub.
+4. Argo CD synchronizes the encrypted resource to the cluster.
+5. The Sealed Secrets controller decrypts it and creates the Kubernetes Secret.
+6. The application receives it through the same mounted-file mechanism.
+
+The private key used by the controller must be protected and backed up securely.
+
+Unlike External Secrets Operator, Sealed Secrets does not retrieve values from an external secret manager or provide centralized secret rotation by itself.
+
+### 1.6 Additional Security Practices
+
+For a production environment, I would also:
+
+- Use different secrets for development, staging, and production.
+- Apply least-privilege permissions to services and service accounts.
+- Enable encryption at rest for Kubernetes Secrets in etcd.
+- Restrict access to the external secrets provider.
 - Rotate passwords and tokens regularly.
-- Never print secrets in logs or CI/CD output.
-- Use GitHub Secrets for CI/CD credentials.
+- Avoid printing secret values in logs or CI/CD output.
+- Use GitHub Secrets or OIDC-based authentication for CI/CD credentials.
 
-For production, I would prefer External Secrets Operator with AWS Secrets Manager or Vault because it makes secret management and rotation easier.
+### 1.7 Production Recommendation
 
-These tools are documented as a production approach and were not deployed in this assessment.
+For Microshop, I would prefer External Secrets Operator integrated with AWS Secrets Manager or HashiCorp Vault.
 
----
+It provides centralized secret storage, controlled access, and an easier way to manage secret updates and rotation.
 
+Sealed Secrets is another suitable option when keeping encrypted secret definitions in the GitOps repository is preferred.
+
+These solutions describe how I would manage secrets in a production environment. They were not deployed as part of this assessment.
 ## 2. Monitoring
 
 Monitoring was planned as an additional feature using Prometheus and Grafana.
